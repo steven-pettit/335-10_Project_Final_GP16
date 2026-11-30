@@ -219,7 +219,19 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    ordered = merge_sort(items, key=lambda x: -(x["value"] / x["weight"]))
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
+
+    for item in ordered:
+        w = item["weight"]
+        if total_weight + w <= capacity:
+            chosen_ids.append(item["id"])
+            total_value += item["value"]
+            total_weight += w
+
+    return chosen_ids, total_value, total_weight
 
 
 # =====================================================================
@@ -237,7 +249,35 @@ def dp_select(items, capacity):
     Return (chosen_ids, total_value, total_weight). chosen_ids in the same order
     as the items list. Target: O(n * capacity) time.
     """
-    raise NotImplementedError("Part 5: dp_select")
+    n = len(items)
+    if n == 0 or capacity <= 0:
+        return [], 0, 0
+
+    best = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+    for i in range(1, n + 1):
+        w = items[i - 1]["weight"]
+        v = items[i - 1]["value"]
+        for c in range(capacity + 1):
+            skip_val = best[i - 1][c]
+            if w <= c:
+                take_val = best[i - 1][c - w] + v
+                best[i][c] = take_val if take_val > skip_val else skip_val
+            else:
+                best[i][c] = skip_val
+
+    chosen_rev = []
+    total_weight = 0
+    c = capacity
+    for i in range(n, 0, -1):
+        if best[i][c] != best[i - 1][c]:
+            item = items[i - 1]
+            chosen_rev.append(item["id"])
+            total_weight += item["weight"]
+            c -= item["weight"]
+
+    chosen_rev.reverse()
+    return chosen_rev, best[n][capacity], total_weight
 
 
 # =====================================================================
@@ -253,7 +293,26 @@ def bfs_reachable(graph, start, blocked_edge=None):
     Return a dict  node -> number of hops from start  for every reachable node
     (start itself has 0). Use collections.deque as the queue. Target: O(V + E).
     """
-    raise NotImplementedError("Part 6: bfs_reachable")
+    if start not in graph:
+        return {}
+
+    hops = {start: 0}
+    queue = deque([start])
+
+    while queue:
+        curr = queue.popleft()
+        curr_hops = hops[curr]
+
+        for neighbor, _ in graph.get(curr, []):
+            if blocked_edge is not None:
+                bu, bv = blocked_edge
+                if (curr == bu and neighbor == bv) or (curr == bv and neighbor == bu):
+                    continue
+            if neighbor not in hops:
+                hops[neighbor] = curr_hops + 1
+                queue.append(neighbor)
+
+    return hops
 
 
 def dijkstra(graph, start):
@@ -264,7 +323,27 @@ def dijkstra(graph, start):
       prev[node] : the node just before it on that path (prev[start] = None)
     Only reachable nodes appear in dist and prev. Target: O((V + E) log V).
     """
-    raise NotImplementedError("Part 6: dijkstra")
+    if start not in graph:
+        return {}, {}
+
+    dist = {start: 0}
+    prev = {start: None}
+    heap = MinHeap()
+    heap.push(0, start)
+
+    while len(heap) > 0:
+        d, u = heap.pop()
+        if d > dist[u]:
+            continue
+
+        for v, weight in graph.get(u, []):
+            new_dist = d + weight
+            if v not in dist or new_dist < dist[v]:
+                dist[v] = new_dist
+                prev[v] = u
+                heap.push(new_dist, v)
+
+    return dist, prev
 
 
 def path_to(prev, target):
@@ -289,7 +368,47 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    raise NotImplementedError("Part 6: mst_kruskal")
+    parent = {node: node for node in nodes}
+    rank = {node: 0 for node in nodes}
+
+    def find(x):
+        if x not in parent:
+            parent[x] = x
+            rank[x] = 0
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        curr = x
+        while curr != root:
+            nxt = parent[curr]
+            parent[curr] = root
+            curr = nxt
+        return root
+
+    def union(a, b):
+        ra = find(a)
+        rb = find(b)
+        if ra == rb:
+            return False
+        if rank[ra] < rank[rb]:
+            parent[ra] = rb
+        elif rank[ra] > rank[rb]:
+            parent[rb] = ra
+        else:
+            parent[rb] = ra
+            rank[ra] += 1
+        return True
+
+    sorted_edges = merge_sort(edges, key=lambda e: e[2])
+    tree_edges = []
+    total_cost = 0
+
+    for u, v, cost in sorted_edges:
+        if union(u, v):
+            tree_edges.append((u, v, cost))
+            total_cost += cost
+
+    return tree_edges, total_cost
 
 
 # =====================================================================
