@@ -45,7 +45,19 @@ def build_index(records, key):
     Example: records with ids A, B, A  ->  ({"A": ..., "B": ...}, ["A"])
     Target: expected O(n) time.
     """
-    raise NotImplementedError("Part 1: build_index")
+    index = {}
+    duplicates = []
+    seen_dups = set()
+
+    for record in records:
+        k = record[key]
+        if k not in index:
+            index[k] = record
+        elif k not in seen_dups:
+            seen_dups.add(k)
+            duplicates.append(k)
+
+    return index, duplicates
 
 
 # =====================================================================
@@ -61,7 +73,37 @@ def merge_sort(items, key=lambda x: x):
               (when the keys are equal, take from the LEFT half -> stable)
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 2: merge_sort")
+    n = len(items)
+    if n <= 1:
+        return list(items)
+
+    mid = n // 2
+    left = merge_sort(items[:mid], key=key)
+    right = merge_sort(items[mid:], key=key)
+
+    merged = []
+    i = 0
+    j = 0
+    len_left = len(left)
+    len_right = len(right)
+
+    while i < len_left and j < len_right:
+        if key(left[i]) <= key(right[j]):
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+
+    while i < len_left:
+        merged.append(left[i])
+        i += 1
+
+    while j < len_right:
+        merged.append(right[j])
+        j += 1
+
+    return merged
 
 
 def lower_bound(sorted_items, target, key=lambda x: x):
@@ -73,7 +115,17 @@ def lower_bound(sorted_items, target, key=lambda x: x):
     Example: [1, 3, 3, 5, 9] with target 3 -> 1,  target 4 -> 3,  target 10 -> 5
     Target: O(log n).  Keep two pointers lo, hi and halve the range each step.
     """
-    raise NotImplementedError("Part 2: lower_bound")
+    lo = 0
+    hi = len(sorted_items)
+
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if key(sorted_items[mid]) < target:
+            lo = mid + 1
+        else:
+            hi = mid
+
+    return lo
 
 
 # =====================================================================
@@ -98,18 +150,57 @@ class MinHeap:
 
     def push(self, priority, item):
         """Add an item. Append at the end, then 'bubble up'. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.push")
+        entry = (priority, self._count, item)
+        self._count += 1
+        self._a.append(entry)
+
+        i = len(self._a) - 1
+        while i > 0:
+            parent = (i - 1) // 2
+            if (self._a[i][0], self._a[i][1]) < (self._a[parent][0], self._a[parent][1]):
+                self._a[i], self._a[parent] = self._a[parent], self._a[i]
+                i = parent
+            else:
+                break
 
     def peek(self):
         """Return (priority, item) with the smallest priority without removing it.
         Raise IndexError if the heap is empty. O(1)."""
-        raise NotImplementedError("Part 3: MinHeap.peek")
+        if not self._a:
+            raise IndexError("peek from an empty MinHeap")
+        return (self._a[0][0], self._a[0][2])
 
     def pop(self):
         """Remove and return (priority, item) with the smallest priority.
         Move the last entry to the top, then 'bubble down'.
         Raise IndexError if the heap is empty. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.pop")
+        if not self._a:
+            raise IndexError("pop from an empty MinHeap")
+
+        top = self._a[0]
+        last = self._a.pop()
+
+        if self._a:
+            self._a[0] = last
+            n = len(self._a)
+            i = 0
+            while True:
+                smallest = i
+                left = 2 * i + 1
+                right = 2 * i + 2
+
+                if left < n and (self._a[left][0], self._a[left][1]) < (self._a[smallest][0], self._a[smallest][1]):
+                    smallest = left
+                if right < n and (self._a[right][0], self._a[right][1]) < (self._a[smallest][0], self._a[smallest][1]):
+                    smallest = right
+
+                if smallest != i:
+                    self._a[i], self._a[smallest] = self._a[smallest], self._a[i]
+                    i = smallest
+                else:
+                    break
+
+        return (top[0], top[2])
 
 
 # =====================================================================
@@ -234,7 +325,20 @@ def tour_brute_force(start, stops, dist):
     (do not repeat start at the end). If stops is empty return ([start], 0).
     Target: O(n!) - only for about 9 stops or fewer.
     """
-    raise NotImplementedError("Part 8: tour_brute_force")
+    if not stops:
+        return [start], 0
+
+    best_order = None
+    best_cost = None
+
+    for perm in permutations(stops):
+        candidate = [start] + list(perm)
+        cost = tour_cost(candidate, dist)
+        if best_cost is None or cost < best_cost:
+            best_cost = cost
+            best_order = candidate
+
+    return best_order, best_cost
 
 
 def tour_heuristic(start, stops, dist):
@@ -246,7 +350,43 @@ def tour_heuristic(start, stops, dist):
        reversal helps
     Return (order, cost) in the same format as tour_brute_force.
     """
-    raise NotImplementedError("Part 8: tour_heuristic")
+    if not stops:
+        return [start], 0
+
+    # 1) Nearest neighbor
+    unvisited = list(stops)
+    order = [start]
+    curr = start
+
+    while unvisited:
+        best_idx = 0
+        best_d = dist[curr][unvisited[0]]
+        for idx in range(1, len(unvisited)):
+            d = dist[curr][unvisited[idx]]
+            if d < best_d:
+                best_d = d
+                best_idx = idx
+        nxt = unvisited.pop(best_idx)
+        order.append(nxt)
+        curr = nxt
+
+    # 2) 2-opt improvement
+    n = len(order)
+    best_cost = tour_cost(order, dist)
+    improved = True
+
+    while improved:
+        improved = False
+        for i in range(1, n - 1):
+            for j in range(i + 1, n):
+                candidate = order[:i] + order[i:j + 1][::-1] + order[j + 1:]
+                c = tour_cost(candidate, dist)
+                if c + 1e-12 < best_cost:
+                    order = candidate
+                    best_cost = c
+                    improved = True
+
+    return order, best_cost
 
 
 # =====================================================================
