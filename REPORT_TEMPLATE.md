@@ -34,6 +34,7 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 | 7 | kmp_search |O(n+m) |It processess the patern and scans only|
 | 8 | tour_brute_force |O(n x n!) |It looks at factorially possible routes and caculates the cost of each|
 | 8 | tour_heuristic |O(k x n^3) |This is because the 2-opt improvement pass can examine many route-edge combinations which can take up to n^3 each time |
+
 Where V are the number of verticies, E are the number of edges, and k is the number of 2-opt improvement passes.
 
 ## 5. Doubling test (Speed report tab)
