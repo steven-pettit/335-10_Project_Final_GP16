@@ -68,10 +68,11 @@ Two limitations of your app or of the simulated data.
 
 ## 9. Contributions
 Each student writes 2-3 sentences on what they built and tested.
+
 Christina Castillo - Mutually we brainstormed on each major decision and how it would be implemented into the code. I tested each part making sure each standard was met and seeing how we could adap the code in better ways. 
 Along with that I worked on most of the report.
 
-Steven pettit - I worked on the bulk of the code as I was very confident in my ability to put together a working program without errors arising. Along with tests that checked each individual part's involvement with another. 
+Steven Pettit - I worked on the bulk of the code as I was very confident in my ability to put together a working program without errors arising. Along with tests that checked each individual part's involvement with another. 
 Finally I helped with the report when needed.
 
 
