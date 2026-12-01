@@ -7,11 +7,12 @@ Export this file as a PDF named `Report_<Theme>_<LastName1>_<LastName2>.pdf` and
 - Student A Steven pettit: Coding
 - Student B Christina Castillo: Report
 - Why we chose this project (2-3 sentences):
+We chose this project because it was appealing to see how a simple app that controlled deliveries could be optimized. It was super interesting to see how
+doubling, merging, and sorting all drastically changed the timing and expectations of the program.
 
 ## 2. Links
-- Live app (Streamlit Community Cloud): Network URL: http://10.0.0.215:8501
-                                        External URL: http://20.163.40.132:8501
-- GitHub repository: [https://](https://github.com/steven-pettit/335-10_Project_Final_GP16)
+- Live app (Streamlit Community Cloud): https://organic-winner-vpqw9vwx6j5gfx4gj-8501.app.github.dev/
+- GitHub repository: https://github.com/steven-pettit/335-10_Project_Final_GP16
 
 ## 3. Self-check result
 Paste a screenshot of `python check_project.py` (the summary lines).
@@ -43,12 +44,12 @@ Run the doubling test for TWO functions. For each, paste the table (or a screens
   When n doubles, it can be seen in the dp_select function that it ranges from 1.45 to 2.32. This matches the O(nxC) complexity when the capacity stays the same. Since the items doublee, so does the workload.
   Along with that, for merge sort the ratios cluster around 2. This is also consistent with O(nlogn) complexity since the runtime increases around 2 times when the input doubles. 
 - Does it match your Big-O? If not, why might that be?
-  It does match with my Big-O which is to be expected.
+  It does match with my Big-O, which is to be expected.
 
 ## 6. Greedy vs dynamic programming
 Using your app, describe one setting where greedy loses to DP. Give the numbers from both, and explain in your own words why greedy's choice was worse.
 One setting where greedy loses to DP is when the van limit is 150 and the candidates to consider are 1. Greedy has a delivery value of 498 while Dp is 511. Greedy misses 13 delivery values while dynamic programming 
-checks every capacity and finds the best mix.
+checks every capacity and finds the best mix. This is due to the fact that greedy picks based on the best value per kg first, which can completely miss better alternatives.
 
 ## 7. The NP-hard part
 - Up to how many stops does brute force finish in under 5 seconds on your laptop?
@@ -66,4 +67,10 @@ Two limitations of your app or of the simulated data.
 
 ## 9. Contributions
 Each student writes 2-3 sentences on what they built and tested.
+Christina Castillo - Mutually we brainstormed on each major decision and how it would be implemented into the code. I tested each part making sure each standard was met and seeing how we could adap the code in better ways. 
+Along with that I worked on most of the report.
+
+Steven pettit - I worked on the bulk of the code as I was very confident in my ability to put together a working program without errors arising. Along with tests that checked each individual part's involvement with another. 
+Finally I helped with the report when needed.
+
 
